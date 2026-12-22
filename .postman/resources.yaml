@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 179949ed-dd82-49f4-9374-bac35b40f7e9
+
+localResources:
+  collections:
+    - ../Food
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../Food: d705e262-0170-4046-8529-61ed6a8a4fed

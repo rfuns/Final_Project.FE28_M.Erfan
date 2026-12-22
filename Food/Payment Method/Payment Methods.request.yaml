@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/payment-methods"
+method: GET
+headers:
+  apiKey: "{{API_KEY}}"
+order: 1000

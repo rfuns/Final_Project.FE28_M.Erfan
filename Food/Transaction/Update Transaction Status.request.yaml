@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/update-transaction-status/{{TRANSACTION_ID}}"
+method: POST
+headers:
+  apiKey: "{{API_KEY}}"
+  Authorization: Bearer {{JWT_TOKEN}}
+body:
+  type: json
+  content: |-
+    {
+        "status": "success"
+        // "status": "failed" 
+    }
+order: 7000

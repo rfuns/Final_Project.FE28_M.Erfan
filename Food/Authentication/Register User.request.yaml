@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/register"
+method: POST
+headers:
+  apiKey: "{{API_KEY}}"
+body:
+  type: json
+  content: |-
+    {
+        "name": "Miftah Farhan",
+        "email": "miftahfarhan@gmail.com",
+        "password" : "qwerty123",
+        "passwordRepeat" : "qwerty123",
+        "role" : "admin",
+        "profilePictureUrl" : "https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MXx8dXNlcnxlbnwwfHwwfHw%3D&w=1000&q=80",
+        "phoneNumber" : "08976041232"
+    }
+order: 1000

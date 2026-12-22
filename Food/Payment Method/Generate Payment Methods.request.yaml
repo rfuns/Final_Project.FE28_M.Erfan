@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/generate-payment-methods"
+method: POST
+headers:
+  Authorization: Bearer {{JWT_TOKEN}}
+  apiKey: "{{API_KEY}}"
+body:
+  type: json
+  content: ""
+order: 2000

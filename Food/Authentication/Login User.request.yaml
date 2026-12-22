@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/login"
+method: POST
+headers:
+  apiKey: "{{API_KEY}}"
+body:
+  type: json
+  content: |-
+    {
+      "email": "miftahfarhan@gmail.com",
+      "password": "qwerty123"
+    }
+order: 2000

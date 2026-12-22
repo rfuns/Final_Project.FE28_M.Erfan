@@ -1,0 +1,11 @@
+$kind: collection
+description: ""
+variables:
+  BASE_URL: https://food-journal.do.dibimbing.id
+  API_KEY: w05KkI9AWhKxzvPFtXotUva-
+  JWT_TOKEN: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im1pZnRhaGZhcmhhbkBnbWFpbC5jb20iLCJ1c2VySWQiOiI0NmMyYTM0MC1lYTAwLTRjMTQtYjdlZC05ZmI0YTYxMmVhZTQiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MjI5NTQ0MjZ9.UfoCYzP52kbGKVnOfUDx0WoLWRzTDxnzWc8LEE_kIKU
+  FOOD_ID: 9b301aa7-6ec4-41a3-a9ae-93f2e0bbb16c
+  USER_ID: 5e885002-4b0a-430d-b59d-d91a2d204e17
+  BASE_URL_PROD: https://food-journal.do.dibimbing.id
+  CART_ID: af69b388-beb7-4d6b-a912-aee203c01fa7
+  TRANSACTION_ID: d32e341d-f46d-4774-9dc2-70a31ea06145

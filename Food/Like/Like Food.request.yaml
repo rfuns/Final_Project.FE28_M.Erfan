@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/like"
+method: POST
+headers:
+  apiKey: "{{API_KEY}}"
+  Authorization: Bearer {{JWT_TOKEN}}
+body:
+  type: json
+  content: |-
+    {
+        "foodId": "dfe23063-5da4-4e72-8baa-4f44cfddad55"
+    }
+order: 1000

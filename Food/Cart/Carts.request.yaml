@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/carts"
+method: GET
+headers:
+  apiKey: "{{API_KEY}}"
+  Authorization: Bearer {{JWT_TOKEN}}
+order: 4000

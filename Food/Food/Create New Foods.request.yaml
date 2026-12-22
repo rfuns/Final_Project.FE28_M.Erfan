@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{BASE_URL}}/api/v1/create-food"
+method: POST
+headers:
+  Authorization: Bearer {{JWT_TOKEN}}
+  apiKey: "{{API_KEY}}"
+body:
+  type: json
+  content: |-
+    {
+        "name": "Ayam geprek sambal matah",
+        "description": "Ayam geprek paling enak se kampung raya",
+        "imageUrl": "https://www.piknikdong.com/wp-content/uploads/2021/11/Resep-Ayam-Geprek-Bensu-min.jpg",
+        "ingredients": [
+            "ayam",
+            "sambal",
+            "bawang"
+        ],
+        "price": 50000,
+        "priceDiscount": 600000
+    }
+order: 4000
