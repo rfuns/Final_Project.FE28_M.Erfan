@@ -14,11 +14,12 @@ const SORTS = {
 }
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user, openLogin } = useAuth()
   const { data, loading, error, reload, setData } = useAsync(() => api.foods().then((r) => r.data || []), [])
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('default')
   const [onlyDiscount, setOnlyDiscount] = useState(false)
+  const [onlyFavorite, setOnlyFavorite] = useState(false)
 
   const patch = (id, changes) => setData((list) => list.map((f) => (f.id === id ? { ...f, ...changes } : f)))
   const { toggleLike, addToCart, busyId } = useFoodActions(patch)
@@ -26,7 +27,7 @@ export default function Home() {
   const list = useMemo(() => {
     let r = (data || []).filter((f) => {
       const text = `${f.name} ${f.description}`.toLowerCase()
-      return text.includes(q.trim().toLowerCase()) && (!onlyDiscount || hasDiscount(f))
+      return text.includes(q.trim().toLowerCase()) && (!onlyDiscount || hasDiscount(f)) && (!onlyFavorite || f.isLike)
     })
     const by = {
       popular: (a, b) => (b.totalLikes || 0) - (a.totalLikes || 0),
@@ -36,13 +37,13 @@ export default function Home() {
     }[sort]
     if (by) r = [...r].sort(by)
     return r
-  }, [data, q, sort, onlyDiscount])
+  }, [data, q, sort, onlyDiscount, onlyFavorite])
 
   return (
     <div className="page">
       <section className="hero">
         <div>
-          <p className="hero-hi">Halo, {user?.name?.split(' ')[0]} 👋</p>
+          <p className="hero-hi">Halo{user ? `, ${user.name?.split(' ')[0]}` : ''} 👋</p>
           <h1>Mau makan apa hari ini?</h1>
         </div>
         <label className="search">
@@ -52,9 +53,18 @@ export default function Home() {
       </section>
 
       <div className="toolbar">
-        <button className={`chip ${onlyDiscount ? 'active' : ''}`} onClick={() => setOnlyDiscount((v) => !v)} aria-pressed={onlyDiscount}>
-          🏷️ Sedang diskon
-        </button>
+        <div className="toolbar-chips">
+          <button className={`chip ${onlyDiscount ? 'active' : ''}`} onClick={() => setOnlyDiscount((v) => !v)} aria-pressed={onlyDiscount}>
+            🏷️ Sedang diskon
+          </button>
+          <button
+            className={`chip ${onlyFavorite ? 'active' : ''}`}
+            onClick={() => (user ? setOnlyFavorite((v) => !v) : openLogin())}
+            aria-pressed={onlyFavorite}
+          >
+            ❤️ Product Favorit
+          </button>
+        </div>
         <label className="select-wrap">
           <span className="sr-only">Urutkan</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)}>

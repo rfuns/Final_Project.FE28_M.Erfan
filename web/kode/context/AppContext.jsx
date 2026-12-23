@@ -55,6 +55,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(!!getToken())
   const [cartCount, setCartCount] = useState(0)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [loginFrom, setLoginFrom] = useState(null)
+  const openLogin = useCallback((from) => {
+    setLoginFrom(typeof from === 'string' ? from : null)
+    setLoginOpen(true)
+  }, [])
+  const closeLogin = useCallback(() => setLoginOpen(false), [])
 
   const refreshCart = useCallback(async () => {
     if (!getToken()) return setCartCount(0)
@@ -105,7 +112,7 @@ export function AuthProvider({ children }) {
     clear()
   }, [clear])
 
-  const value = { user, setUser, loading, login, logout, cartCount, refreshCart }
+  const value = { user, setUser, loading, login, logout, cartCount, refreshCart, loginOpen, loginFrom, openLogin, closeLogin }
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }
 
@@ -115,7 +122,7 @@ export function useSignOut() {
   const navigate = useNavigate()
   return useCallback(() => {
     logout()
-    navigate('/login', { replace: true })
+    navigate('/', { replace: true })
     toast.info('Anda telah keluar.')
   }, [logout, navigate, toast])
 }

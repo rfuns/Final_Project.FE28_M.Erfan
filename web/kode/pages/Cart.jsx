@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { effectivePrice, onImgError, rupiah } from '../lib/pricestrategy'
+import { discountPercent, effectivePrice, hasDiscount, onImgError, rupiah } from '../lib/pricestrategy'
 import { useAuth, useToast } from '../context/AppContext'
 import { Empty, ErrorState, Icon, Spinner, useAsync } from '../components/UI'
 
@@ -25,7 +25,13 @@ export default function Cart() {
 
   const items = carts.data || []
   const chosen = items.filter((c) => selected?.has(c.id))
-  const total = useMemo(() => chosen.reduce((s, c) => s + effectivePrice(c.food) * c.quantity, 0), [chosen])
+  // Rekap: total harga normal - total diskon = subtotal yang dibayar.
+  const recap = useMemo(() => {
+    const normal = chosen.reduce((s, c) => s + c.food.price * c.quantity, 0)
+    const total = chosen.reduce((s, c) => s + effectivePrice(c.food) * c.quantity, 0)
+    return { normal, total, discount: normal - total }
+  }, [chosen])
+  const total = recap.total
   const allChecked = items.length > 0 && chosen.length === items.length
 
   const toggle = (id) =>
@@ -115,7 +121,20 @@ export default function Cart() {
                 </Link>
                 <div className="cart-info">
                   <Link to={`/foods/${c.food.id}`} className="food-name">{c.food.name}</Link>
-                  <div className="price-now">{rupiah(effectivePrice(c.food))}</div>
+                  <div className="price">
+                    <span className="price-now">{rupiah(effectivePrice(c.food))}</span>
+                    {selected?.has(c.id) && hasDiscount(c.food) && (
+                      <>
+                        <span className="price-old">{rupiah(c.food.price)}</span>
+                        <span className="cart-disc">Hemat {discountPercent(c.food)}%</span>
+                      </>
+                    )}
+                  </div>
+                  {selected?.has(c.id) && (
+                    <div className="muted small">
+                      {c.quantity} × {rupiah(effectivePrice(c.food))} = <b>{rupiah(effectivePrice(c.food) * c.quantity)}</b>
+                    </div>
+                  )}
                   <div className="cart-actions">
                     <div className="qty">
                       <button onClick={() => changeQty(c, c.quantity - 1)} disabled={pendingId === c.id || c.quantity <= 1} aria-label="Kurangi jumlah">
@@ -152,7 +171,38 @@ export default function Cart() {
                 ))}
               </div>
             )}
-            <div className="summary-row"><span>Item dipilih</span><span>{chosen.reduce((n, c) => n + c.quantity, 0)}</span></div>
+            <h3>Item dipilih ({chosen.reduce((n, c) => n + c.quantity, 0)})</h3>
+            {chosen.length === 0 ? (
+              <p className="muted small" style={{ margin: 0 }}>Belum ada item yang dipilih.</p>
+            ) : (
+              <ul className="recap">
+                {chosen.map((c) => {
+                  const f = c.food
+                  const disc = (f.price - effectivePrice(f)) * c.quantity
+                  return (
+                    <li key={c.id} className="recap-item">
+                      <div className="recap-name">{f.name}</div>
+                      <div className="summary-row small">
+                        <span>Harga normal ({c.quantity} × {rupiah(f.price)})</span>
+                        <span>{rupiah(f.price * c.quantity)}</span>
+                      </div>
+                      {hasDiscount(f) && (
+                        <div className="summary-row small recap-disc">
+                          <span>Diskon {discountPercent(f)}% ({c.quantity} × {rupiah(f.price - effectivePrice(f))})</span>
+                          <span>-{rupiah(disc)}</span>
+                        </div>
+                      )}
+                      <div className="summary-row recap-line">
+                        <span>Harga bayar</span>
+                        <span>{rupiah(effectivePrice(f) * c.quantity)}</span>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <div className="summary-row"><span>Total harga normal</span><span>{rupiah(recap.normal)}</span></div>
+            <div className="summary-row recap-disc"><span>Total diskon</span><span>-{rupiah(recap.discount)}</span></div>
             <div className="summary-row total"><span>Subtotal</span><span>{rupiah(total)}</span></div>
             <p className="muted small" style={{ margin: 0 }}>Nominal akhir tercantum pada tagihan setelah checkout.</p>
             <button className="btn btn-primary btn-block" onClick={checkout} disabled={busy || !chosen.length}>

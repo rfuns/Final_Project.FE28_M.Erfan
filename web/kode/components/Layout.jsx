@@ -1,7 +1,9 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useAuth, useSignOut } from '../context/AppContext'
-import { Icon, ThemeToggle } from './UI'
+import { Icon, Spinner, ThemeToggle } from './UI'
+import LoginModal from './LoginModal'
+import AdminPlaceholder from '../pages/AdminPlaceholder'
 
 const NAV = [
   { to: '/', label: 'Beranda', icon: 'home', end: true },
@@ -21,13 +23,25 @@ export function Brand() {
 }
 
 export default function Layout() {
-  const { user, cartCount } = useAuth()
+  const { user, loading, cartCount, loginOpen, openLogin } = useAuth()
   const signOut = useSignOut()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const nav = useNavigate()
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  // ?login=1 (dari halaman terproteksi / tautan lama) membuka dialog login.
+  useEffect(() => {
+    const params = new URLSearchParams(search)
+    if (!params.has('login') || loading) return
+    if (!user) openLogin(params.get('from') || undefined)
+    nav(pathname, { replace: true })
+  }, [search, loading, user, pathname, openLogin, nav])
+
+  if (loading) return <Spinner full />
+  if (user?.role === 'admin') return <AdminPlaceholder />
 
   return (
     <div className="app-shell">
@@ -49,14 +63,23 @@ export default function Layout() {
               <Icon name="cart" />
               {cartCount > 0 && <span className="badge-count floating">{cartCount}</span>}
             </Link>
-            <Link to="/profile" className="avatar-link desktop-only" aria-label="Profil">
-              <img src={user?.profilePictureUrl} alt="" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
-              <span>Hi, {user?.name?.split(' ')[0]}</span>
-            </Link>
-            <button type="button" className="logout-btn" onClick={signOut} aria-label="Keluar" title="Keluar">
-              <Icon name="logout" size={18} />
-              <span className="logout-label">Keluar</span>
-            </button>
+            {user ? (
+              <>
+                <Link to="/profile" className="avatar-link desktop-only" aria-label="Profil">
+                  <img src={user.profilePictureUrl} alt="" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+                  <span>Hi, {user.name?.split(' ')[0]}</span>
+                </Link>
+                <button type="button" className="logout-btn" onClick={signOut} aria-label="Keluar" title="Keluar">
+                  <Icon name="logout" size={18} />
+                  <span className="logout-label">Keluar</span>
+                </button>
+              </>
+            ) : (
+              <div className="auth-actions">
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => openLogin()}>Login</button>
+                <Link to="/register" className="btn btn-primary btn-sm">Daftar</Link>
+              </div>
+            )}
           </div>
          </div>
       </header>
@@ -76,6 +99,7 @@ export default function Layout() {
           </NavLink>
         ))}
       </nav>
+      {loginOpen && !user && <LoginModal />}
     </div>
   )
 }

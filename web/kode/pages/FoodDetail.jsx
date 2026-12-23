@@ -3,13 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { discountPercent, hasDiscount, onImgError, parseIngredients } from '../lib/pricestrategy'
 import { useFoodActions } from '../lib/useFoodActions'
-import { useToast } from '../context/AppContext'
+import { useAuth, useToast } from '../context/AppContext'
 import { Empty, ErrorState, Icon, Price, Spinner, StarInput, Stars, useAsync } from '../components/UI'
 
 export default function FoodDetail() {
   const { id } = useParams()
   const nav = useNavigate()
   const toast = useToast()
+  const { user, openLogin } = useAuth()
   const food = useAsync(() => api.food(id).then((r) => r.data), [id])
   const reviews = useAsync(() => api.ratings(id).then((r) => r.data || []), [id])
   const patch = (_id, changes) => food.setData((f) => ({ ...f, ...changes }))
@@ -21,6 +22,7 @@ export default function FoodDetail() {
 
   const submitReview = async (e) => {
     e.preventDefault()
+    if (!user) return openLogin()
     if (!rating) return toast.error('Pilih jumlah bintang terlebih dahulu.')
     setSending(true)
     try {

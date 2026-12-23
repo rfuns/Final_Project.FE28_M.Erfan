@@ -4,7 +4,7 @@ import { api, setToken } from '../lib/api'
 import { uploadProfilePhoto } from '../lib/image'
 import { useAuth, useToast } from '../context/AppContext'
 import PhotoPicker from '../components/PhotoPicker'
-import { AuthShell } from './Login'
+import { AuthShell } from '../components/AuthShell'
 
 const defaultAvatar = (name) =>
   `https://ui-avatars.com/api/?background=f97316&color=fff&size=200&name=${encodeURIComponent(name)}`
@@ -77,7 +77,7 @@ export default function Register() {
     <AuthShell
       title="Buat akun"
       subtitle="Daftar gratis dan nikmati berbagai menu pilihan."
-      footer={<>Sudah punya akun? <Link to="/login">Masuk</Link></>}
+      footer={<>Sudah punya akun? <Link to="/?login=1">Masuk</Link></>}
     >
       <form onSubmit={submit} className="form">
         {error && <div className="alert alert-error" role="alert">{error}</div>}

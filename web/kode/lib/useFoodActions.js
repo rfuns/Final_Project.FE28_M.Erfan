@@ -6,10 +6,15 @@ import { useAuth, useToast } from '../context/AppContext'
 // `patch(id, changes)` memperbarui item makanan di state halaman pemanggil.
 export function useFoodActions(patch) {
   const toast = useToast()
-  const { refreshCart } = useAuth()
+  const { user, refreshCart, openLogin } = useAuth()
   const [busyId, setBusyId] = useState(null)
+  const needLogin = () => {
+    toast.info('Silakan login terlebih dahulu.')
+    openLogin()
+  }
 
   const toggleLike = async (food) => {
+    if (!user) return needLogin()
     const next = !food.isLike
     patch(food.id, { isLike: next, totalLikes: Math.max(0, (food.totalLikes || 0) + (next ? 1 : -1)) })
     try {
@@ -21,6 +26,7 @@ export function useFoodActions(patch) {
   }
 
   const addToCart = async (food) => {
+    if (!user) return needLogin()
     setBusyId(food.id)
     try {
       await api.addCart(food.id)

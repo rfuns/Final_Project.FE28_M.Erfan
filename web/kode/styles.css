@@ -376,3 +376,15 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ============ Tombol Login/Daftar, filter chip, rekap keranjang ============ */
+.auth-actions { display: flex; align-items: center; gap: 8px; margin-left: 4px; }
+.toolbar-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.cart-disc { font-size: 0.75rem; font-weight: 700; color: var(--success); background: var(--success-soft); padding: 2px 8px; border-radius: 999px; }
+.recap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.recap-item { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+.recap-name { font-weight: 700; }
+.summary-row.small { font-size: 0.85rem; color: var(--muted); }
+.recap-disc { color: var(--success); }
+.summary-row.small.recap-disc { color: var(--success); }
+.recap-line { font-weight: 700; }
