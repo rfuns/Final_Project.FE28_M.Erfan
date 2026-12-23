@@ -99,6 +99,31 @@ export function StarInput({ value, onChange }) {
   )
 }
 
+// Tautan bukti pembayaran. Browser memblokir navigasi ke data URL, jadi gambar dibuka di dialog.
+export function ProofLink({ url, label = 'Lihat bukti pembayaran' }) {
+  const [open, setOpen] = useState(false)
+  if (!url) return null
+  if (!url.startsWith('data:')) {
+    return (
+      <a href={url} target="_blank" rel="noreferrer" className="link small proof-link">
+        {label} ↗
+      </a>
+    )
+  }
+  return (
+    <>
+      <button type="button" className="link small proof-link link-btn" onClick={() => setOpen(true)}>
+        {label} ↗
+      </button>
+      {open && (
+        <Modal title="Bukti pembayaran" onClose={() => setOpen(false)}>
+          <div className="proof"><img src={url} alt="Bukti pembayaran" /></div>
+        </Modal>
+      )}
+    </>
+  )
+}
+
 export function StatusBadge({ status }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABEL[status] || status}</span>
 }

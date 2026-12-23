@@ -85,3 +85,56 @@ export async function uploadProfilePhoto(file) {
   }
   return toCompactDataUrl(file)
 }
+
+// ---- Bukti pembayaran ----
+// Gambar dipertahankan proporsinya (tidak dipotong persegi) agar teks struk tetap terbaca.
+async function renderFit(file, maxSide) {
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = await loadImage(objectUrl)
+    const w = img.naturalWidth || maxSide
+    const h = img.naturalHeight || maxSide
+    const scale = Math.min(1, maxSide / Math.max(w, h))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(w * scale))
+    canvas.height = Math.max(1, Math.round(h * scale))
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    return canvas
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+// Batas body JSON server ±100 KB, jadi data URL dijaga di bawah ±80 KB.
+const PROOF_MAX_CHARS = 80 * 1024
+
+async function toProofDataUrl(file) {
+  for (const side of [900, 720, 560, 420]) {
+    const canvas = await renderFit(file, side)
+    for (const q of [0.8, 0.65, 0.5, 0.4]) {
+      const url = canvas.toDataURL('image/jpeg', q)
+      if (url.length <= PROOF_MAX_CHARS) return url
+    }
+  }
+  throw new Error('Gambar terlalu rumit untuk dikompres. Coba gambar lain atau tangkapan layar yang lebih sederhana.')
+}
+
+// Host gambar server (api-bootcamp.do.dibimbing.id) sedang tidak aktif, jadi URL hasil unggah dicek dulu.
+// Jika tidak bisa dimuat, bukti disimpan sebagai data URL JPEG hasil kompresi.
+export async function uploadProofImage(file) {
+  const error = validateImageFile(file)
+  if (error) throw new Error(error)
+  try {
+    const canvas = await renderFit(file, 1600)
+    const blob = await toBlob(canvas, 'image/jpeg', 0.85)
+    const name = file.name.replace(/\.[^.]+$/, '') || 'bukti'
+    const res = await api.uploadImage(new File([blob], `${name}.jpg`, { type: 'image/jpeg' }))
+    if (res?.url && (await canDisplay(res.url))) return res.url
+  } catch {
+    // lanjut ke data URL
+  }
+  return toProofDataUrl(file)
+}

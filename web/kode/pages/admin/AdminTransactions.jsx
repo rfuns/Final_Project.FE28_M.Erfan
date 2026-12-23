@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { api } from '../../lib/api'
 import { effectivePrice, formatDate, onImgError, rupiah } from '../../lib/pricestrategy'
 import { useToast } from '../../context/AppContext'
-import { Empty, ErrorState, Modal, Spinner, StatusBadge, useAsync } from '../../components/UI'
+import { Empty, ErrorState, Modal, ProofLink, Spinner, StatusBadge, useAsync } from '../../components/UI'
 
 const TABS = [
   ['all', 'Semua'],
@@ -66,7 +66,7 @@ function TransactionModal({ id, onClose, onChanged }) {
           {t.proofPaymentUrl ? (
             <>
               <div className="proof"><img src={t.proofPaymentUrl} alt="Bukti pembayaran" onError={onImgError} /></div>
-              <a href={t.proofPaymentUrl} target="_blank" rel="noreferrer" className="link small proof-link">Buka gambar ↗</a>
+              <ProofLink url={t.proofPaymentUrl} label="Buka gambar" />
             </>
           ) : (
             <p className="muted small" style={{ margin: 0 }}>Pelanggan belum mengunggah bukti pembayaran.</p>

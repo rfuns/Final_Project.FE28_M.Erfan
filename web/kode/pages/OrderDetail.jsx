@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { effectivePrice, formatDate, onImgError, rupiah } from '../lib/pricestrategy'
 import { useToast } from '../context/AppContext'
-import { ErrorState, Icon, Modal, Spinner, StatusBadge, useAsync } from '../components/UI'
+import { uploadProofImage } from '../lib/image'
+import { ErrorState, Icon, Modal, ProofLink, Spinner, StatusBadge, useAsync } from '../components/UI'
 
 const MAX_SIZE = 2 * 1024 * 1024
 
@@ -33,8 +34,8 @@ export default function OrderDetail() {
     if (!file) return
     setBusy(true)
     try {
-      const up = await api.uploadImage(file)
-      await api.uploadProof(id, up.url)
+      const url = await uploadProofImage(file)
+      await api.uploadProof(id, url)
       toast.success('Bukti pembayaran berhasil dikirim.')
       setFile(null)
       setPreview(null)
@@ -124,9 +125,7 @@ export default function OrderDetail() {
               <div className="proof">
                 <img src={t.proofPaymentUrl} alt="Bukti pembayaran" onError={onImgError} />
               </div>
-              <a href={t.proofPaymentUrl} target="_blank" rel="noreferrer" className="link small proof-link">
-                Lihat bukti pembayaran ↗
-              </a>
+              <ProofLink url={t.proofPaymentUrl} />
             </>
           )}
           {preview && <div className="proof"><img src={preview} alt="Pratinjau bukti pembayaran" /></div>}
