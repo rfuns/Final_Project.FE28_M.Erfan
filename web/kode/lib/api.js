@@ -72,6 +72,16 @@ export const api = {
     return request('/upload-image', { method: 'POST', form })
   },
 
+  // Admin
+  allUsers: () => request('/all-user'),
+  updateUserRole: (userId, role) => request(`/update-user-role/${userId}`, { method: 'POST', body: { role } }),
+  createFood: (b) => request('/create-food', { method: 'POST', body: b }),
+  updateFood: (id, b) => request(`/update-food/${id}`, { method: 'POST', body: b }),
+  deleteFood: (id) => request(`/delete-food/${id}`, { method: 'DELETE' }),
+  allTransactions: () => request('/all-transactions'),
+  updateTransactionStatus: (id, status) => request(`/update-transaction-status/${id}`, { method: 'POST', body: { status } }),
+  generatePaymentMethods: () => request('/generate-payment-methods', { method: 'POST' }),
+
   foods: () => request('/foods'),
   food: (id) => request(`/foods/${id}`),
   likedFoods: () => request('/like-foods'),

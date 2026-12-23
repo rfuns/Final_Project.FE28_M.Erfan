@@ -5,3 +5,6 @@ dist/
 user.txt
 .DS_Store
 Thumbs.db
+
+# Postman collection (berisi API key)
+Food.postman_collection.json

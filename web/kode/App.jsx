@@ -10,6 +10,11 @@ import Cart from './pages/Cart'
 import Orders from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
 import Profile from './pages/Profile'
+import AdminLayout from './components/AdminLayout'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminFoods from './pages/admin/AdminFoods'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminTransactions from './pages/admin/AdminTransactions'
 
 // Halaman yang butuh login: tamu diarahkan ke Beranda dan dialog login dibuka.
 function Protected({ children }) {
@@ -40,6 +45,12 @@ export default function App() {
         <Route path="orders" element={<Protected><Orders /></Protected>} />
         <Route path="orders/:id" element={<Protected><OrderDetail /></Protected>} />
         <Route path="profile" element={<Protected><Profile /></Protected>} />
+      </Route>
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="foods" element={<AdminFoods />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="transactions" element={<AdminTransactions />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

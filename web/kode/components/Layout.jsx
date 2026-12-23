@@ -1,9 +1,8 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useAuth, useSignOut } from '../context/AppContext'
 import { Icon, Spinner, ThemeToggle } from './UI'
 import LoginModal from './LoginModal'
-import AdminPlaceholder from '../pages/AdminPlaceholder'
 
 const NAV = [
   { to: '/', label: 'Beranda', icon: 'home', end: true },
@@ -41,7 +40,7 @@ export default function Layout() {
   }, [search, loading, user, pathname, openLogin, nav])
 
   if (loading) return <Spinner full />
-  if (user?.role === 'admin') return <AdminPlaceholder />
+  if (user?.role === 'admin') return <Navigate to="/admin" replace />
 
   return (
     <div className="app-shell">
