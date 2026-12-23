@@ -1,9 +1,10 @@
-import { useAuth } from '../context/AppContext'
+import { useAuth, useSignOut } from '../context/AppContext'
 import { Brand } from '../components/Layout'
 import { ThemeToggle } from '../components/UI'
 
 export default function AdminPlaceholder() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const logout = useSignOut()
   return (
     <div className="auth-panel" style={{ minHeight: '100vh' }}>
       <div className="auth-theme"><ThemeToggle /></div>

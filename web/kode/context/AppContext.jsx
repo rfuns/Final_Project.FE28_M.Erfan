@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { api, getToken, setToken, setUnauthorizedHandler } from '../lib/api'
 
 /* ---------- Theme ---------- */
@@ -110,4 +111,18 @@ export function AuthProvider({ children }) {
 
   const value = { user, setUser, loading, login, logout, cartCount, refreshCart }
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
+}
+
+// Keluar lalu langsung ke halaman Login (tanpa menyimpan halaman terakhir,
+// sehingga setelah masuk lagi pengguna diarahkan ke Beranda).
+// Hanya dipakai di komponen yang berada di dalam <BrowserRouter>.
+export function useSignOut() {
+  const { logout } = useAuth()
+  const toast = useToast()
+  const navigate = useNavigate()
+  return useCallback(() => {
+    logout()
+    navigate('/login', { replace: true })
+    toast.info('Anda telah keluar.')
+  }, [logout, navigate, toast])
 }

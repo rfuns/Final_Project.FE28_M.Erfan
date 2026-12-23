@@ -1,59 +1,48 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../lib/api'
-import { onImgError } from '../lib/utils'
-import { useAuth, useTheme, useToast } from '../context/AppContext'
+import { uploadProfilePhoto } from '../lib/image'
+import { useAuth, useSignOut, useTheme, useToast } from '../context/AppContext'
 import { Icon } from '../components/UI'
+import PhotoPicker from '../components/PhotoPicker'
 
 export default function Profile() {
-  const { user, setUser, logout } = useAuth()
+  const { user, setUser } = useAuth()
+  const logout = useSignOut()
   const { theme, toggle } = useTheme()
   const toast = useToast()
-  const fileRef = useRef(null)
   const [form, setForm] = useState({
     name: user.name || '',
     email: user.email || '',
     phoneNumber: user.phoneNumber || '',
-    profilePictureUrl: user.profilePictureUrl || '',
   })
-  const [busy, setBusy] = useState(false)
-  const [uploading, setUploading] = useState(false)
+  const [photo, setPhoto] = useState(null) // file foto baru yang belum disimpan
+  const [status, setStatus] = useState('') // '', 'uploading', 'saving'
+  const busy = status !== ''
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
-
-  const upload = async (e) => {
-    const f = e.target.files?.[0]
-    e.target.value = ''
-    if (!f) return
-    if (!f.type.startsWith('image/')) return toast.error('File harus berupa gambar.')
-    if (f.size > 2 * 1024 * 1024) return toast.error('Ukuran gambar maksimal 2 MB.')
-    setUploading(true)
-    try {
-      const res = await api.uploadImage(f)
-      setForm((s) => ({ ...s, profilePictureUrl: res.url }))
-      toast.info('Foto diunggah. Simpan perubahan untuk menerapkan.')
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setUploading(false)
-    }
-  }
 
   const save = async (e) => {
     e.preventDefault()
-    setBusy(true)
     try {
+      let profilePictureUrl = user.profilePictureUrl || ''
+      if (photo) {
+        setStatus('uploading')
+        profilePictureUrl = await uploadProfilePhoto(photo)
+      }
+      setStatus('saving')
       await api.updateProfile({
         name: form.name.trim(),
         email: form.email.trim(),
         phoneNumber: form.phoneNumber.trim(),
-        profilePictureUrl: form.profilePictureUrl,
+        profilePictureUrl,
       })
       const res = await api.me()
       setUser(res.user)
+      setPhoto(null)
       toast.success('Profil berhasil diperbarui')
     } catch (err) {
       toast.error(err.message)
     } finally {
-      setBusy(false)
+      setStatus('')
     }
   }
 
@@ -61,17 +50,14 @@ export default function Profile() {
     <div className="page narrow">
       <h1 className="page-title">Profil</h1>
       <form className="card form" onSubmit={save}>
-        <div className="profile-pic">
-          <img src={form.profilePictureUrl} alt="Foto profil" onError={onImgError} />
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={upload} />
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
-            <Icon name="upload" size={16} /> {uploading ? 'Mengunggah...' : 'Ganti foto'}
-          </button>
-        </div>
+        <PhotoPicker currentUrl={user.profilePictureUrl} file={photo} onChange={setPhoto} onError={toast.error} disabled={busy} />
+        {photo && <div className="alert alert-info">Foto baru akan disimpan saat Anda menekan "Simpan perubahan".</div>}
         <label className="field"><span>Nama</span><input required value={form.name} onChange={set('name')} /></label>
         <label className="field"><span>Email</span><input type="email" required value={form.email} onChange={set('email')} /></label>
         <label className="field"><span>Nomor telepon</span><input type="tel" required value={form.phoneNumber} onChange={set('phoneNumber')} /></label>
-        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan perubahan'}</button>
+        <button className="btn btn-primary btn-block" disabled={busy}>
+          {status === 'uploading' ? 'Mengunggah foto... (mohon tunggu)' : status === 'saving' ? 'Menyimpan...' : 'Simpan perubahan'}
+        </button>
       </form>
 
       <div className="card settings">

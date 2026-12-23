@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
-import { useAuth } from '../context/AppContext'
+import { useAuth, useSignOut } from '../context/AppContext'
 import { Icon, ThemeToggle } from './UI'
 
 const NAV = [
@@ -22,6 +22,7 @@ export function Brand() {
 
 export default function Layout() {
   const { user, cartCount } = useAuth()
+  const signOut = useSignOut()
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -50,10 +51,14 @@ export default function Layout() {
             </Link>
             <Link to="/profile" className="avatar-link desktop-only" aria-label="Profil">
               <img src={user?.profilePictureUrl} alt="" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
-              <span>{user?.name?.split(' ')[0]}</span>
+              <span>Hi, {user?.name?.split(' ')[0]}</span>
             </Link>
+            <button type="button" className="logout-btn" onClick={signOut} aria-label="Keluar" title="Keluar">
+              <Icon name="logout" size={18} />
+              <span className="logout-label">Keluar</span>
+            </button>
           </div>
-        </div>
+         </div>
       </header>
 
       <main className="content">

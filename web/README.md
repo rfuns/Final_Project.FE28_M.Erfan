@@ -38,5 +38,6 @@ kode/
 ## Catatan perilaku backend
 
 - Setelah setiap unggah gambar, server mengembalikan 502 selama ±12 detik. Klien API otomatis mencoba ulang hingga 25 detik.
-- URL gambar hasil unggah (`api-bootcamp.do.dibimbing.id/images/...`) saat ini tidak dapat diakses, sehingga pratinjau bukti/foto profil menampilkan gambar cadangan.
+- URL gambar hasil unggah (`api-bootcamp.do.dibimbing.id/images/...`) saat ini tidak dapat diakses. Pratinjau bukti pembayaran menampilkan gambar cadangan.
+- Foto profil (halaman Daftar dan Profil, `kode/lib/image.js`): gambar dipotong persegi, diunggah ke `POST /upload-image` sesuai PRD, lalu URL-nya dicek. Jika URL tidak bisa ditampilkan, foto disimpan sebagai data URL JPEG 256 px (< 60 KB, karena batas body JSON server sekitar 100 KB). Begitu host gambar server berfungsi, URL dari server otomatis dipakai.
 - `totalAmount` transaksi dihitung server dengan harga normal dan tanpa memperhitungkan jumlah. Halaman detail pesanan menampilkan subtotal item dan total tagihan dari server.
