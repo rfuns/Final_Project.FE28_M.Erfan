@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { api } from '../../lib/api'
-import { IMAGE_ACCEPT, validateImageFile } from '../../lib/image'
+import { IMAGE_ACCEPT, uploadProfilePhoto, validateImageFile } from '../../lib/image'
 import { hasDiscount, onImgError, parseIngredients, rupiah } from '../../lib/pricestrategy'
 import { useToast } from '../../context/AppContext'
 import { Empty, ErrorState, Icon, Modal, Spinner, useAsync } from '../../components/UI'
@@ -52,7 +52,8 @@ function FoodForm({ food, onClose, onSaved }) {
     setBusy(true)
     try {
       let imageUrl = form.imageUrl
-      if (file) imageUrl = (await api.uploadImage(file)).url
+      // Host gambar server sedang tidak aktif; helper ini memakai data URL kompak bila URL hasil unggah tidak bisa dimuat.
+      if (file) imageUrl = await uploadProfilePhoto(file)
       const body = {
         name: form.name.trim(),
         description: form.description.trim(),

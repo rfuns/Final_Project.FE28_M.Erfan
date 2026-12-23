@@ -66,7 +66,7 @@ Sistem membagi hak akses menjadi dua peran utama:
 ### 2.1 Konfigurasi Dasar & Autentikasi
 
 * **Base URL (Local):** `http://localhost:4000`
-* **Base URL (Production):** `https://api-bootcamp.do.dibimbing.id`
+* **Base URL (Production):** `https://food-journal.do.dibimbing.id`
 * **Format Data:** `application/json` (kecuali *endpoint* unggah gambar menggunakan `multipart/form-data`).
 
 #### Header Wajib (Global Headers)
