@@ -7,15 +7,10 @@ export const setToken = (t) => (t ? localStorage.setItem('token', t) : localStor
 let onUnauthorized = () => {}
 export const setUnauthorizedHandler = (fn) => (onUnauthorized = fn)
 
-// Server API sempat tidak tersedia (502 dari gateway, ~10-15 detik) setiap kali
-// ada gambar yang diunggah. Respons 502 itu tidak membawa header CORS sehingga
-// browser melaporkannya sebagai kegagalan jaringan. Pada kondisi tersebut request
-// belum diproses aplikasi, jadi aman untuk dicoba ulang sampai server kembali.
 const RETRY_WINDOW_MS = 25000
 const RETRY_STATUSES = new Set([502, 503, 504])
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// Terjemahan pesan error umum dari server ke Bahasa Indonesia.
 const MESSAGES = [
   [/wrong password/i, 'Kata sandi salah.'],
   [/user not found|email not found/i, 'Email belum terdaftar.'],
@@ -55,7 +50,7 @@ async function request(path, { method = 'GET', body, auth = true, form } = {}) {
   try {
     data = await res.json()
   } catch {
-    /* response tanpa body */
+   
   }
   if (!res.ok) {
     if (res.status === 401 && auth && token) onUnauthorized()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IMAGE_ACCEPT, validateImageFile } from '../lib/image'
-import { onImgError } from '../lib/utils'
+import { onImgError } from '../lib/pricestrategy'
 import { Icon } from './UI'
 
 export default function PhotoPicker({ currentUrl, file, onChange, onError, disabled = false }) {
@@ -16,7 +16,7 @@ export default function PhotoPicker({ currentUrl, file, onChange, onError, disab
 
   const pick = (e) => {
     const f = e.target.files?.[0]
-    e.target.value = '' // agar file yang sama bisa dipilih ulang
+    e.target.value = '' 
     if (!f) return
     const error = validateImageFile(f)
     if (error) return onError?.(error)

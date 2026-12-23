@@ -2,8 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useNavigate } from 'react-router-dom'
 import { api, getToken, setToken, setUnauthorizedHandler } from '../lib/api'
 
-/* ---------- Theme ---------- */
-const ThemeCtx = createContext(null)
+const ThemeCtx = createContext(null)                /* ---------- Theme ---------- */
 export const useTheme = () => useContext(ThemeCtx)
 
 export function ThemeProvider({ children }) {
@@ -17,8 +16,7 @@ export function ThemeProvider({ children }) {
   return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>
 }
 
-/* ---------- Toast ---------- */
-const ToastCtx = createContext(null)
+const ToastCtx = createContext(null)            /* ---------- Toast ---------- */
 export const useToast = () => useContext(ToastCtx)
 
 export function ToastProvider({ children }) {
@@ -50,8 +48,7 @@ export function ToastProvider({ children }) {
   )
 }
 
-/* ---------- Auth + Cart count ---------- */
-const AuthCtx = createContext(null)
+const AuthCtx = createContext(null)               /* ---------- Auth + Keranjang ---------- */
 export const useAuth = () => useContext(AuthCtx)
 
 export function AuthProvider({ children }) {
@@ -65,7 +62,7 @@ export function AuthProvider({ children }) {
       const res = await api.carts()
       setCartCount((res.data || []).reduce((n, c) => n + (c.quantity || 0), 0))
     } catch {
-      /* diabaikan, badge saja */
+     
     }
   }, [])
 
@@ -103,8 +100,7 @@ export function AuthProvider({ children }) {
   )
 
   const logout = useCallback(() => {
-    // Beri tahu server di latar belakang; pengguna langsung keluar secara lokal.
-    // Promise dibuat sebelum token dihapus agar header Authorization tetap terkirim.
+
     api.logout().catch(() => {})
     clear()
   }, [clear])
@@ -113,9 +109,6 @@ export function AuthProvider({ children }) {
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }
 
-// Keluar lalu langsung ke halaman Login (tanpa menyimpan halaman terakhir,
-// sehingga setelah masuk lagi pengguna diarahkan ke Beranda).
-// Hanya dipakai di komponen yang berada di dalam <BrowserRouter>.
 export function useSignOut() {
   const { logout } = useAuth()
   const toast = useToast()

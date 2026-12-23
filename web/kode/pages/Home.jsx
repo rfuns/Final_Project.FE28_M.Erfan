@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { api } from '../lib/api'
-import { effectivePrice, hasDiscount } from '../lib/utils'
+import { effectivePrice, hasDiscount } from '../lib/pricestrategy'
 import { useAuth } from '../context/AppContext'
 import { useFoodActions } from '../lib/useFoodActions'
 import { Empty, ErrorState, FoodCard, FoodGridSkeleton, Icon, useAsync } from '../components/UI'

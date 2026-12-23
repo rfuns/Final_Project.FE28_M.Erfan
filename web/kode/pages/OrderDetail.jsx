@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import { effectivePrice, formatDate, onImgError, rupiah } from '../lib/utils'
+import { effectivePrice, formatDate, onImgError, rupiah } from '../lib/pricestrategy'
 import { useToast } from '../context/AppContext'
 import { ErrorState, Icon, Modal, Spinner, StatusBadge, useAsync } from '../components/UI'
 

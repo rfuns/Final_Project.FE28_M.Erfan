@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { STATUS_LABEL, discountPercent, effectivePrice, hasDiscount, onImgError, rupiah } from '../lib/utils'
+import { STATUS_LABEL, discountPercent, effectivePrice, hasDiscount, onImgError, rupiah } from '../lib/pricestrategy'
 import { useTheme } from '../context/AppContext'
 
 const PATHS = {

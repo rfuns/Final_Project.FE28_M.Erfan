@@ -28,7 +28,7 @@ Konfigurasi API ada di `.env` (`VITE_BASE_URL`, `VITE_API_KEY`).
 ```
 kode/
   lib/api.js            klien API (header apiKey + Bearer, retry saat server 502)
-  lib/utils.js          format rupiah, harga efektif, parser ingredients
+  lib/pricestrategy.js  format rupiah, harga efektif, parser ingredients
   lib/useFoodActions.js aksi like & tambah keranjang
   context/AppContext.jsx tema, toast, autentikasi + jumlah keranjang
   components/           Layout (navbar desktop + tab bar ponsel), komponen UI

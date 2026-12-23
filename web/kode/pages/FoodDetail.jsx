@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import { discountPercent, hasDiscount, onImgError, parseIngredients } from '../lib/utils'
+import { discountPercent, hasDiscount, onImgError, parseIngredients } from '../lib/pricestrategy'
 import { useFoodActions } from '../lib/useFoodActions'
 import { useToast } from '../context/AppContext'
 import { Empty, ErrorState, Icon, Price, Spinner, StarInput, Stars, useAsync } from '../components/UI'

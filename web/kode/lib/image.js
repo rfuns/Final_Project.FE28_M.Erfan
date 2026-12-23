@@ -1,11 +1,9 @@
 import { api } from './api'
 
-// Format yang diterima: semua file gambar (jpg, jpeg, png, gif, webp, bmp, svg, avif, ...).
 export const IMAGE_ACCEPT = 'image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp,.svg,.avif'
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|bmp|svg|avif|ico|tiff?)$/i
 export const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB, gambar diperkecil sebelum dikirim
 
-// Sebagian sistem tidak mengisi file.type, jadi ekstensi juga diperiksa.
 export function validateImageFile(file) {
   if (!file) return 'Pilih file gambar terlebih dahulu.'
   if (!file.type.startsWith('image/') && !IMAGE_EXT.test(file.name)) {
@@ -24,7 +22,6 @@ function loadImage(src) {
   })
 }
 
-// Memotong gambar menjadi persegi di tengah lalu memperkecilnya.
 async function renderSquare(file, size) {
   const objectUrl = URL.createObjectURL(file)
   try {
@@ -37,7 +34,7 @@ async function renderSquare(file, size) {
     canvas.width = target
     canvas.height = target
     const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#ffffff' // latar untuk PNG/SVG transparan
+    ctx.fillStyle = '#ffffff' 
     ctx.fillRect(0, 0, target, target)
     ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target)
     return canvas
@@ -48,7 +45,6 @@ async function renderSquare(file, size) {
 
 const toBlob = (canvas, type, quality) => new Promise((r) => canvas.toBlob(r, type, quality))
 
-// Cek apakah URL gambar benar-benar bisa ditampilkan browser.
 function canDisplay(url, timeout = 6000) {
   return new Promise((resolve) => {
     const img = new Image()
@@ -65,7 +61,6 @@ function canDisplay(url, timeout = 6000) {
   })
 }
 
-// Data URL kecil (< 60 KB) agar muat di batas body JSON server (~100 KB).
 async function toCompactDataUrl(file) {
   const canvas = await renderSquare(file, 256)
   for (const q of [0.85, 0.7, 0.55, 0.4]) {
@@ -75,13 +70,6 @@ async function toCompactDataUrl(file) {
   return (await renderSquare(file, 128)).toDataURL('image/jpeg', 0.6)
 }
 
-/**
- * Mengunggah foto profil dan mengembalikan URL yang siap disimpan ke profilePictureUrl.
- * 1. Sesuai PRD: gambar dikirim ke POST /upload-image dan URL dari respons dipakai.
- * 2. Jika URL hasil unggah tidak bisa ditampilkan (saat ini host gambar server tidak dapat
- *    diakses), foto disimpan sebagai data URL berukuran kecil agar tetap tampil.
- * Butuh pengguna yang sudah login (endpoint upload memerlukan token).
- */
 export async function uploadProfilePhoto(file) {
   const error = validateImageFile(file)
   if (error) throw new Error(error)
@@ -93,7 +81,7 @@ export async function uploadProfilePhoto(file) {
     const res = await api.uploadImage(new File([blob], `${name}.jpg`, { type: 'image/jpeg' }))
     if (res?.url && (await canDisplay(res.url))) return res.url
   } catch {
-    /* lanjut ke cadangan */
+
   }
   return toCompactDataUrl(file)
 }

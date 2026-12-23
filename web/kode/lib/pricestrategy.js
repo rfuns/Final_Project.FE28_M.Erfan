@@ -1,13 +1,13 @@
 export const rupiah = (n) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0)
 
-// Harga jual efektif sesuai PRD: priceDiscount dipakai jika tidak null dan lebih kecil dari price.
-export const effectivePrice = (f) =>
+
+export const effectivePrice = (f) =>              // Harga jual efektif utk priceDiscount dipakai jika tidak null dan lebih kecil dari price.
   f.priceDiscount != null && f.priceDiscount < f.price ? f.priceDiscount : f.price
 export const hasDiscount = (f) => f.priceDiscount != null && f.priceDiscount < f.price
 export const discountPercent = (f) => Math.round((1 - f.priceDiscount / f.price) * 100)
 
-// API mengembalikan ingredients dalam bentuk string JSON yang kadang terpecah menjadi array.
+
 export function parseIngredients(raw) {
   if (!raw) return []
   const text = Array.isArray(raw) ? raw.join(',') : String(raw)
@@ -15,7 +15,7 @@ export function parseIngredients(raw) {
     const parsed = JSON.parse(text)
     if (Array.isArray(parsed)) return parsed.map((s) => String(s).trim()).filter(Boolean)
   } catch {
-    /* fallback di bawah */
+  
   }
   return text
     .replace(/[[\]"]/g, '')

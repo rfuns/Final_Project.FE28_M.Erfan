@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import { formatDate, rupiah } from '../lib/utils'
+import { formatDate, rupiah } from '../lib/pricestrategy'
 import { Empty, ErrorState, Spinner, StatusBadge, useAsync } from '../components/UI'
 
 const TABS = [
@@ -14,7 +14,7 @@ const TABS = [
 
 export default function Orders() {
   const { data, loading, error, reload } = useAsync(() => api.myTransactions().then((r) => r.data || []), [])
-  const [tab, setTab] = useState('all')
+  const [tab, setTab] = useState('success')
 
   const list = useMemo(
     () =>

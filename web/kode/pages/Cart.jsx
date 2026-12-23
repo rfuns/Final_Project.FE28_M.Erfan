@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { effectivePrice, onImgError, rupiah } from '../lib/utils'
+import { effectivePrice, onImgError, rupiah } from '../lib/pricestrategy'
 import { useAuth, useToast } from '../context/AppContext'
 import { Empty, ErrorState, Icon, Spinner, useAsync } from '../components/UI'
 
