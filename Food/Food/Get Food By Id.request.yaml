@@ -1,7 +1,0 @@
-$kind: http-request
-url: "{{BASE_URL}}/api/v1/foods/9b301aa7-6ec4-41a3-a9ae-93f2e0bbb16c"
-method: GET
-headers:
-  Authorization: Bearer {{JWT_TOKEN}}
-  apiKey: "{{API_KEY}}"
-order: 3000

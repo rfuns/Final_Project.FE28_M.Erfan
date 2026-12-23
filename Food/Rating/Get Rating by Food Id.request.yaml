@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{BASE_URL}}/api/v1/food-rating/{{FOOD_ID}}"
-method: GET
-headers:
-  apiKey: "{{API_KEY}}"
-order: 2000
