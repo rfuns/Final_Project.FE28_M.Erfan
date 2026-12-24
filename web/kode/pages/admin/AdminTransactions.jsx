@@ -12,7 +12,7 @@ const TABS = [
   ['cancelled', 'Dibatalkan'],
 ]
 
-function TransactionModal({ id, onClose, onChanged }) {
+function TransactionModal({ id, customer, onClose, onChanged }) {
   const toast = useToast()
   const { data: t, loading, error, reload } = useAsync(() => api.transaction(id).then((r) => r.data), [id])
   const [busy, setBusy] = useState(false)
@@ -45,7 +45,7 @@ function TransactionModal({ id, onClose, onChanged }) {
           </div>
           <div className="muted small">
             {formatDate(t.orderDate)} • {t.payment_method?.name}
-            {t.user?.name && <> • {t.user.name}</>}
+            {customer && <> • {customer.name} ({customer.email})</>}
           </div>
 
           <ul className="line-items">
@@ -91,13 +91,16 @@ export default function AdminTransactions() {
   const [tab, setTab] = useState('pending')
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
+  // Respons all-transactions hanya memuat userId, jadi nama pelanggan dicocokkan dari daftar pengguna.
+  const users = useAsync(() => api.allUsers().then((r) => r.data || []), [])
+  const userById = useMemo(() => new Map((users.data || []).map((u) => [u.id, u])), [users.data])
 
   const list = useMemo(
     () =>
       [...(data || [])]
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        .filter((t) => (tab === 'all' || t.status === tab) && `${t.invoiceId} ${t.user?.name || ''}`.toLowerCase().includes(q.trim().toLowerCase())),
-    [data, tab, q],
+        .filter((t) => (tab === 'all' || t.status === tab) && `${t.invoiceId} ${userById.get(t.userId)?.name || ''}`.toLowerCase().includes(q.trim().toLowerCase())),
+    [data, tab, q, userById],
   )
 
   return (
@@ -130,7 +133,7 @@ export default function AdminTransactions() {
                   <StatusBadge status={t.status} />
                 </div>
                 <div className="muted small">{formatDate(t.orderDate)} • {t.payment_method?.name}</div>
-                {t.user?.name && <div className="small">{t.user.name}</div>}
+                {userById.get(t.userId) && <div className="small">{userById.get(t.userId).name}</div>}
                 <div className="muted small">{t.proofPaymentUrl ? '✅ Bukti pembayaran terkirim' : 'Belum ada bukti pembayaran'}</div>
                 <div className="order-total"><span>Total</span><strong>{rupiah(t.totalAmount)}</strong></div>
               </button>
@@ -139,7 +142,7 @@ export default function AdminTransactions() {
         </ul>
       )}
 
-      {openId && <TransactionModal id={openId} onClose={() => setOpenId(null)} onChanged={reload} />}
+      {openId && <TransactionModal id={openId} customer={userById.get(data?.find((t) => t.id === openId)?.userId)} onClose={() => setOpenId(null)} onChanged={reload} />}
     </div>
   )
 }
